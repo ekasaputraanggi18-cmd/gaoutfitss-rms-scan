@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14243a">
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="config.js"></script>
+  <style>
+    :root{
+      --navy:#14243a;--navy2:#203954;--orange:#f28a24;--bg:#f3f5f8;
+      --ink:#172337;--muted:#788397;--line:#e7ebf1;--white:#fff;
+      --green:#16834b;--red:#c83d3d;--amber:#9a6411;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+    body{padding:0 0 calc(78px + env(safe-area-inset-bottom))}
+    .app{max-width:560px;margin:0 auto;min-height:100vh}
+    .top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;
+      padding:calc(18px + env(safe-area-inset-top)) 20px 25px;border-radius:0 0 24px 24px}
+    .brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-size:19px;font-weight:800;letter-spacing:.3px}
+    .eyebrow{font-size:10px;letter-spacing:1.5px;color:#bdc9d8;margin-top:4px}
+    .online{font-size:10px;font-weight:800;letter-spacing:.5px;color:#b9f2d0;
+      background:#ffffff18;border:1px solid #ffffff25;border-radius:30px;padding:7px 10px}
+    .staff{font-size:12px;color:#d4deea;margin-top:17px}
+    main{padding:0 16px;margin-top:-12px}
+    .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .stat{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:14px;
+      box-shadow:0 5px 16px #16263b08}
+    .statlabel{font-size:11px;color:var(--muted);font-weight:600}
+    .statnum{font-size:27px;font-weight:800;margin-top:5px;color:var(--navy);font-variant-numeric:tabular-nums}
+    .statnum.orange{color:var(--orange)}
+    .sectionhead{display:flex;justify-content:space-between;align-items:center;margin:21px 2px 10px}
+    .sectionhead h2{font-size:14px;margin:0;font-weight:800;letter-spacing:.35px}
+    .sectionhead span{font-size:10px;color:var(--muted)}
+    .panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:15px;
+      box-shadow:0 5px 16px #16263b08}
+    .scanbox{border:1.5px dashed #cbd4df;background:#f8fafc;border-radius:14px;min-height:150px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+    .scanicon{width:54px;height:54px;border-radius:16px;background:#fff0df;color:var(--orange);
+      display:flex;align-items:center;justify-content:center;font-size:29px;margin-bottom:9px}
+    .scanbox strong{font-size:13px}
+    .scanbox small{font-size:11px;color:var(--muted);margin-top:5px;text-align:center}
+    #reader{width:100%;max-width:100%;overflow:hidden;border-radius:12px}
+    #reader video{border-radius:12px}
+    .btn{width:100%;border:0;border-radius:12px;padding:14px 15px;font-size:13px;font-weight:800;
+      letter-spacing:.25px;margin-top:10px;cursor:pointer;min-height:46px}
+    .btn-primary{background:var(--orange);color:#fff;box-shadow:0 5px 12px #f28a2430}
+    .btn-dark{background:var(--navy);color:#fff}
+    .btn-light{background:#edf1f6;color:var(--navy)}
+    .btn:disabled{opacity:.55}
+    .manualtitle{font-size:12px;font-weight:800;margin-bottom:9px;display:block}
+    input{width:100%;border:1px solid #d9e0e9;background:#fff;border-radius:11px;
+      padding:14px 13px;font-size:16px;outline:none;color:var(--ink)}
+    input:focus{border-color:var(--orange);box-shadow:0 0 0 3px #f28a241c}
+    #result{display:none;margin-top:12px;padding:13px;border-radius:12px;font-size:12px;
+      font-weight:700;line-height:1.5;white-space:pre-wrap}
+    #result.success{display:block;background:#e8f7ef;color:var(--green)}
+    #result.bad{display:block;background:#fff0f0;color:var(--red)}
+    #result.info{display:block;background:#fff6e8;color:var(--amber)}
+    .hint{font-size:10px;color:var(--muted);line-height:1.5;margin-top:9px}
+    .bottom{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#ffffffed;
+      backdrop-filter:blur(14px);border-top:1px solid var(--line);
+      padding:9px 8px calc(9px + env(safe-area-inset-bottom))}
+    .bottominner{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+    .navitem{border:0;background:transparent;color:#8993a3;font-size:9px;font-weight:700;
+      display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 2px}
+    .navitem .ico{font-size:18px;line-height:20px}
+    .navitem.active{color:var(--orange)}
+    .footnote{text-align:center;color:#a0a8b4;font-size:9px;margin:14px 0 4px}
+    @media(min-width:500px){.top{border-radius:0 0 26px 26px}.app{padding-bottom:20px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brandrow">
+      <div>
+        <div class="brand">GAOUTFITSS RMS</div>
+        <div class="eyebrow">RETURN MANAGEMENT SYSTEM</div>
+      </div>
+      <div class="online">● SISTEM AKTIF</div>
+    </div>
+    <div class="staff">Petugas gudang: <b>PETUGAS GUDANG</b></div>
+  </header>
+
+  <main>
+    <section class="stats" aria-label="Ringkasan paket">
+      <div class="stat"><div class="statlabel">TOTAL PAKET</div><div class="statnum" id="totalCount">—</div></div>
+      <div class="stat"><div class="statlabel">SUDAH DITERIMA</div><div class="statnum orange" id="receivedCount">—</div></div>
+    </section>
+
+    <div class="sectionhead"><h2>PEMINDAIAN PAKET</h2><span>SCAN RESI RETUR</span></div>
+    <section class="panel">
+      <div class="scanbox" id="scanPlaceholder">
+        <div class="scanicon">▥</div>
+        <strong>Arahkan kamera ke barcode resi</strong>
+        <small>Gunakan kamera belakang iPhone untuk membaca Tracking ID</small>
+      </div>
+      <div id="reader" style="display:none"></div>
+      <button class="btn btn-primary" id="startBtn" onclick="startScanner()">▦ &nbsp; MULAI SCAN BARCODE</button>
+      <button class="btn btn-light" id="stopBtn" onclick="stopScanner()" style="display:none">HENTIKAN KAMERA</button>
+      <div class="hint">Halaman scan harus dibuka dari alamat hosting HTTPS, bukan dari pratinjau Apps Script.</div>
+    </section>
+
+    <div class="sectionhead"><h2>INPUT RESI MANUAL</h2><span>ALTERNATIF SCAN</span></div>
+    <section class="panel">
+      <label class="manualtitle" for="tracking">Nomor Tracking ID / Resi</label>
+      <input id="tracking" type="text" placeholder="Masukkan nomor resi..." autocomplete="off" autocapitalize="characters">
+      <button class="btn btn-dark" id="processBtn" onclick="submitManual()">PROSES RESI</button>
+      <div id="result" role="status" aria-live="polite"></div>
+    </section>
+
+    <div class="sectionhead"><h2>RINGKASAN PENERIMAAN</h2><span>DATA TERKINI</span></div>
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;padding:4px 0 10px">
+        <span style="font-size:12px;color:#788397">Belum diterima</span><b id="pendingCount">—</b>
+      </div>
+      <div style="height:7px;background:#edf1f5;border-radius:9px;overflow:hidden">
+        <div id="progress" style="height:100%;width:0;background:#f28a24;border-radius:9px"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:13px;font-size:11px;color:#788397">
+        <span>RTS: <b id="rtsCount">—</b></span>
+        <span>Retur pembeli: <b id="buyerCount">—</b></span>
+      </div>
+    </section>
+    <div class="footnote">GAOUTFITSS RMS · Sistem penerimaan paket retur</div>
+  </main>
+</div>
+
+<nav class="bottom" aria-label="Navigasi">
+  <div class="bottominner">
+    <button class="navitem active" onclick="scrollToTop()"><span class="ico">▦</span>SCAN</button>
+    <button class="navitem" onclick="showComingSoon('Database paket')"><span class="ico">▤</span>DATABASE</button>
+    <button class="navitem" onclick="showComingSoon('Pemeriksaan barang')"><span class="ico">☑</span>PEMERIKSAAN</button>
+    <button class="navitem" onclick="showComingSoon('Dashboard lengkap')"><span class="ico">▥</span>DASHBOARD</button>
+  </div>
+</nav>
+
+<script>
+  let scanner = null;
+  let busy = false;
+
+  function showResult(kind, message) {
+    const el = document.getElementById('result');
+    el.className = kind;
+    el.textContent = message;
+    el.style.display = 'block';
+  }
+
+  function setBusy(value) {
+    busy = value;
+    document.getElementById('processBtn').disabled = value;
+    document.getElementById('startBtn').disabled = value;
+  }
+
+  function sendTracking(code) {
+    if (busy) return;
+    const clean = String(code || '').trim();
+    if (!clean) {
+      showResult('bad', 'Masukkan nomor resi terlebih dahulu.');
+      return;
+    }
+    setBusy(true);
+    stopScanner();
+    showResult('info', 'Memeriksa resi ke database...');
+    callApi('scan', {tracking: clean}, function(res) {
+      setBusy(false);
+      if (!res) {
+        showResult('bad', 'Tidak ada respons server. Periksa URL API dan koneksi internet.');
+        return;
+      }
+      if (res.status === 'SUCCESS') {
+        showResult('success', '✓ ' + res.message + '\\nJenis retur: ' + res.jenis);
+        document.getElementById('tracking').value = '';
+        loadDashboard();
+      } else if (res.status === 'DUPLICATE') {
+        showResult('info', '⚠ ' + res.message + '\\nJenis retur: ' + (res.jenis || '-'));
+      } else {
+        showResult('bad', res.message || 'Gagal memproses resi.');
+      }
+      document.getElementById('tracking').focus();
+    }, function(err) {
+      setBusy(false);
+      showResult('bad', 'Kesalahan koneksi API: ' + err);
+    });
+  }
+
+  function submitManual() {
+    sendTracking(document.getElementById('tracking').value);
+  }
+
+  function startScanner() {
+    if (!window.Html5Qrcode) {
+      showResult('bad', 'Komponen pemindai tidak berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman.');
+      return;
+    }
+    if (scanner && scanner.isScanning) return;
+    scanner = new Html5Qrcode('reader');
+    document.getElementById('scanPlaceholder').style.display = 'none';
+    document.getElementById('reader').style.display = 'block';
+    document.getElementById('startBtn').style.display = 'none';
+    document.getElementById('stopBtn').style.display = 'block';
+    scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 250, height: 140 }, aspectRatio: 1.777 },
+      function(decodedText) { sendTracking(decodedText); },
+      function() {}
+    ).catch(function(err) {
+      document.getElementById('reader').style.display = 'none';
+      document.getElementById('scanPlaceholder').style.display = 'flex';
+      document.getElementById('startBtn').style.display = 'block';
+      document.getElementById('stopBtn').style.display = 'none';
+      showResult('bad', 'Kamera tidak dapat dibuka. Pastikan izin kamera Safari aktif. ' + err);
+    });
+  }
+
+  function stopScanner() {
+    if (scanner && scanner.isScanning) {
+      scanner.stop().then(function() {
+        scanner.clear();
+        scanner = null;
+      }).catch(function() {});
+    }
+    document.getElementById('reader').style.display = 'none';
+    document.getElementById('scanPlaceholder').style.display = 'flex';
+    document.getElementById('startBtn').style.display = 'block';
+    document.getElementById('stopBtn').style.display = 'none';
+  }
+
+  function loadDashboard() {
+    callApi('dashboard', {}, function(d) {
+      if (!d) return;
+      document.getElementById('totalCount').textContent = d.total;
+      document.getElementById('receivedCount').textContent = d.received;
+      document.getElementById('pendingCount').textContent = d.pending;
+      document.getElementById('rtsCount').textContent = d.rts;
+      document.getElementById('buyerCount').textContent = d.buyer;
+      const percent = d.total ? Math.round((d.received / d.total) * 100) : 0;
+      document.getElementById('progress').style.width = percent + '%';
+    }, function(err) {
+      document.getElementById('totalCount').textContent = '!';
+      showResult('bad', 'Tidak dapat terhubung ke database RMS: ' + err);
+    });
+  }
+
+  // JSONP menghindari masalah CORS pada endpoint Apps Script.
+  function callApi(action, params, onSuccess, onError) {
+    if (!window.RMS_API_URL || window.RMS_API_URL.indexOf('/exec') < 0) {
+      if (onError) onError('Isi URL Web App Apps Script di file config.js terlebih dahulu.');
+      return;
+    }
+    const callbackName = 'rmsCallback_' + Date.now() + '_' + Math.floor(Math.random()*100000);
+    const query = new URLSearchParams(Object.assign({}, params, {
+      action: action, callback: callbackName, _ts: Date.now()
+    }));
+    const script = document.createElement('script');
+    let finished = false;
+    const cleanup = function() {
+      if (finished) return;
+      finished = true;
+      try { delete window[callbackName]; } catch(e) { window[callbackName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+    window[callbackName] = function(data) {
+      cleanup();
+      if (onSuccess) onSuccess(data);
+    };
+    script.onerror = function() {
+      cleanup();
+      if (onError) onError('Endpoint tidak dapat diakses. Pastikan deployment API sudah aktif dan aksesnya sesuai petunjuk.');
+    };
+    script.src = window.RMS_API_URL + '?' + query.toString();
+    document.head.appendChild(script);
+    setTimeout(function() {
+      if (!finished) {
+        cleanup();
+        if (onError) onError('Waktu koneksi habis. Periksa koneksi dan URL API.');
+      }
+    }, 20000);
+  }
+
+  function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function showComingSoon(name) {
+    showResult('info', name + ' akan diaktifkan pada tahap pengembangan berikutnya. Untuk saat ini gunakan menu Scan.');
+    document.querySelector('.sectionhead').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  document.getElementById('tracking').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') submitManual();
+  });
+  window.addEventListener('load', loadDashboard);
+</script>
+</body>
+</html>
